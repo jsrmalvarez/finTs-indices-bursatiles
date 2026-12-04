@@ -29,6 +29,8 @@ export const labels = {
   drawdownLossLabel: 'Pérdida',
   /** Plantilla bajo el slider: `{count}` sesiones, `{pct}` entero. */
   drawdownSessionsStat: 'Sesiones: {count} ({pct}% del tiempo)',
+  showAths: 'Mostrar ATHs',
+  showZoneDetails: 'Mostrar fechas y duración de zonas grises',
   indices: {
     sp500: 'S&P 500',
     djia: 'Dow Jones (DJIA)',

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  computeAthPoints,
   computeDrawdownSessionStats,
   computeDrawdownZones,
   formatDrawdownSessionsStat,
@@ -67,6 +68,23 @@ describe('computeDrawdownZones', () => {
   it('tolera series vacías o N inválida', () => {
     expect(computeDrawdownZones([], 5)).toEqual([]);
     expect(computeDrawdownZones(bars([['2003-05-08', 100]]), 0)).toEqual([]);
+  });
+});
+
+describe('computeAthPoints', () => {
+  it('devuelve solo nuevos máximos', () => {
+    const data = bars([
+      ['2020-01-01', 100],
+      ['2020-01-02', 99],
+      ['2020-01-03', 101],
+      ['2020-01-04', 100],
+      ['2020-01-05', 105],
+    ]);
+    expect(computeAthPoints(data)).toEqual([
+      { date: '2020-01-01', close: 100 },
+      { date: '2020-01-03', close: 101 },
+      { date: '2020-01-05', close: 105 },
+    ]);
   });
 });
 

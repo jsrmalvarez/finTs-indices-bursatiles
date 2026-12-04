@@ -1,5 +1,6 @@
 import { mountChart, type ChartHandle } from '../chart/renderChart';
 import {
+  computeAthPoints,
   computeDrawdownSessionStats,
   computeDrawdownZones,
   formatDrawdownSessionsStat,
@@ -47,20 +48,32 @@ export function createApp(root: HTMLElement): void {
               >?</button>
               <p class="help-tooltip" id="drawdown-tooltip" role="tooltip" hidden></p>
             </div>
-            <div class="drawdown-slider">
-              <label class="drawdown-slider-label" for="drawdown-n">
-                <span class="visually-hidden">${labels.drawdownSliderLabel}</span>
-                <span id="drawdown-n-value"></span>
-              </label>
-              <input
-                type="range"
-                id="drawdown-n"
-                min="1"
-                max="30"
-                step="1"
-                value="${DEFAULT_DRAWDOWN_PCT}"
-              />
-              <p class="drawdown-sessions" id="drawdown-sessions"></p>
+            <div class="drawdown-controls">
+              <div class="drawdown-slider">
+                <label class="drawdown-slider-label" for="drawdown-n">
+                  <span class="visually-hidden">${labels.drawdownSliderLabel}</span>
+                  <span id="drawdown-n-value"></span>
+                </label>
+                <input
+                  type="range"
+                  id="drawdown-n"
+                  min="1"
+                  max="30"
+                  step="1"
+                  value="${DEFAULT_DRAWDOWN_PCT}"
+                />
+                <p class="drawdown-sessions" id="drawdown-sessions"></p>
+              </div>
+              <div class="overlay-options">
+                <label class="option-check">
+                  <input type="checkbox" id="show-aths" />
+                  <span>${labels.showAths}</span>
+                </label>
+                <label class="option-check">
+                  <input type="checkbox" id="show-zone-details" />
+                  <span>${labels.showZoneDetails}</span>
+                </label>
+              </div>
             </div>
           </aside>
         </div>
@@ -86,8 +99,11 @@ export function createApp(root: HTMLElement): void {
 
         <div class="chart-wrap">
           <div class="chart-stack">
-            <div class="chart-bands" id="chart-bands" aria-hidden="true"></div>
-            <div class="chart-host" id="chart" role="img" aria-label="${labels.chartClose}"></div>
+            <div class="chart-host" id="chart" role="img" aria-label="${labels.chartClose}">
+              <div class="chart-bands" id="chart-bands" aria-hidden="true"></div>
+              <div class="chart-ath" id="chart-ath" aria-hidden="true"></div>
+              <div class="chart-zone-labels" id="chart-zone-labels" aria-hidden="true"></div>
+            </div>
           </div>
           <div class="status" id="status">${labels.loading}</div>
         </div>
@@ -102,12 +118,21 @@ export function createApp(root: HTMLElement): void {
   const stats = root.querySelector<HTMLElement>('#stats')!;
   const chartHost = root.querySelector<HTMLElement>('#chart')!;
   const bandsLayer = root.querySelector<HTMLElement>('#chart-bands')!;
+  const athLayer = root.querySelector<HTMLElement>('#chart-ath')!;
+  const zoneLabelsLayer = root.querySelector<HTMLElement>('#chart-zone-labels')!;
   const slider = root.querySelector<HTMLInputElement>('#drawdown-n')!;
   const sliderValue = root.querySelector<HTMLElement>('#drawdown-n-value')!;
   const sessionsStat = root.querySelector<HTMLElement>('#drawdown-sessions')!;
+  const showAths = root.querySelector<HTMLInputElement>('#show-aths')!;
+  const showZoneDetails = root.querySelector<HTMLInputElement>('#show-zone-details')!;
   const helpBtn = root.querySelector<HTMLButtonElement>('#drawdown-help')!;
   const tooltip = root.querySelector<HTMLElement>('#drawdown-tooltip')!;
-  const chart: ChartHandle = mountChart(chartHost, bandsLayer);
+  const chart: ChartHandle = mountChart(
+    chartHost,
+    bandsLayer,
+    athLayer,
+    zoneLabelsLayer,
+  );
 
   let requestId = 0;
   let currentBars: DailyBar[] = [];
@@ -122,6 +147,7 @@ export function createApp(root: HTMLElement): void {
     tooltip.textContent = formatDrawdownTooltip(labels.drawdownTooltip, n);
     const zones = computeDrawdownZones(currentBars, n);
     chart.setZones(zones);
+    chart.setAthPoints(computeAthPoints(currentBars));
     const sessionStats = computeDrawdownSessionStats(currentBars, zones);
     sessionsStat.textContent = formatDrawdownSessionsStat(
       labels.drawdownSessionsStat,
@@ -187,6 +213,12 @@ export function createApp(root: HTMLElement): void {
   slider.addEventListener('input', () => {
     refreshDrawdownUi();
   });
+  showAths.addEventListener('change', () => {
+    chart.setAthVisible(showAths.checked);
+  });
+  showZoneDetails.addEventListener('change', () => {
+    chart.setZoneLabelsVisible(showZoneDetails.checked);
+  });
 
   helpBtn.addEventListener('click', (event) => {
     event.stopPropagation();
@@ -200,6 +232,10 @@ export function createApp(root: HTMLElement): void {
 
   refreshDrawdownUi();
   setTooltipOpen(false);
+  showAths.checked = false;
+  showZoneDetails.checked = false;
+  chart.setAthVisible(false);
+  chart.setZoneLabelsVisible(false);
   void showIndex(DEFAULT_INDEX);
 
   window.addEventListener(

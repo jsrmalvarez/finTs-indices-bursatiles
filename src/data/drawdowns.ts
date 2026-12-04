@@ -8,6 +8,12 @@ export interface DrawdownZone {
   end: string;
 }
 
+/** Punto donde se marca un nuevo máximo histórico (ATH). */
+export interface AthPoint {
+  date: string;
+  close: number;
+}
+
 /**
  * Calcula franjas de drawdown desde máximos históricos.
  *
@@ -62,6 +68,19 @@ export function computeDrawdownZones(
   }
 
   return zones;
+}
+
+/** Devuelve la secuencia de nuevos máximos históricos. */
+export function computeAthPoints(bars: DailyBar[]): AthPoint[] {
+  const points: AthPoint[] = [];
+  let ath = Number.NEGATIVE_INFINITY;
+  for (const bar of bars) {
+    if (bar.close > ath) {
+      ath = bar.close;
+      points.push({ date: bar.date, close: bar.close });
+    }
+  }
+  return points;
 }
 
 /** Sustituye `{n}` en la plantilla del tooltip. */
