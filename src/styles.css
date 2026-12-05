@@ -364,6 +364,37 @@ select {
   bottom: 0;
 }
 
+.chart-band-threshold {
+  position: absolute;
+  height: 0;
+  border-top: 1.5px dotted #111;
+  transform: translateY(-50%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.chart-band-threshold-label {
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  transform: translateX(-50%);
+  background: #fdeaea;
+  color: #c62828;
+  border: 1px solid rgba(198, 40, 40, 0.28);
+  border-radius: 4px;
+  padding: 1px 4px;
+  font-size: 10px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.chart-band-threshold-label.compact {
+  width: 28px;
+  min-height: 14px;
+  padding: 0;
+  color: transparent;
+}
+
 .chart-ath {
   position: absolute;
   inset: 0;

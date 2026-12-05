@@ -8,6 +8,7 @@ import {
   type Time,
 } from 'lightweight-charts';
 import type { AthPoint, DrawdownZone } from '../data/drawdowns';
+import { formatClose } from '../data/process';
 import type { DailyBar } from '../data/types';
 
 export interface ChartHandle {
@@ -16,6 +17,7 @@ export interface ChartHandle {
   setAthPoints(points: AthPoint[]): void;
   setAthVisible(visible: boolean): void;
   setZoneLabelsVisible(visible: boolean): void;
+  setThresholdVisible(visible: boolean): void;
   destroy(): void;
 }
 
@@ -26,10 +28,12 @@ const CHART_COLORS = {
   line: '#0f6e56',
   crosshair: '#1c242c',
   band: 'rgba(120, 128, 136, 0.28)',
+  threshold: '#111111',
 };
 
 const MIN_TEXT_LABEL_WIDTH = 90;
 const MIN_COMPACT_LABEL_WIDTH = 26;
+const MIN_THRESHOLD_LABEL_WIDTH = 52;
 
 function toLineData(bars: DailyBar[]): LineData[] {
   return bars.map((bar) => ({
@@ -103,6 +107,7 @@ export function mountChart(
   let athPoints: AthPoint[] = [];
   let athVisible = false;
   let zoneLabelsVisible = false;
+  let thresholdVisible = false;
   let paintRaf = 0;
 
   const formatLabelDate = (iso: string): string => {
@@ -147,6 +152,61 @@ export function mountChart(
       band.style.width = `${width}px`;
       band.style.background = CHART_COLORS.band;
       bandsLayer.appendChild(band);
+    }
+
+    if (!thresholdVisible) {
+      return;
+    }
+
+    let lastThresholdTextRight = Number.NEGATIVE_INFINITY;
+    let lastThresholdTextY = Number.NEGATIVE_INFINITY;
+
+    for (const zone of zones) {
+      const raw1 = timeScale.timeToCoordinate(zone.start as Time);
+      const raw2 = timeScale.timeToCoordinate(zone.end as Time);
+      if (raw1 === null && raw2 === null) continue;
+
+      const x1 = raw1 === null ? 0 : Number(raw1);
+      const x2 = raw2 === null ? paneWidth : Number(raw2);
+      const left = Math.min(x1, x2) - halfBar;
+      const right = Math.max(x1, x2) + halfBar;
+      const width = Math.max(right - left, 1);
+      if (right < 0 || left > paneWidth) continue;
+
+      const rawY = series.priceToCoordinate(zone.threshold);
+      if (rawY === null) continue;
+      const y = Number(rawY);
+      if (y < 0) continue;
+
+      const thresholdLine = document.createElement('div');
+      thresholdLine.className = 'chart-band-threshold';
+      thresholdLine.style.left = `${left}px`;
+      thresholdLine.style.width = `${width}px`;
+      thresholdLine.style.top = `${y}px`;
+      thresholdLine.style.borderTopColor = CHART_COLORS.threshold;
+
+      const label = document.createElement('span');
+      label.className = 'chart-band-threshold-label';
+      const text = formatClose(zone.threshold);
+      let compact = width < MIN_THRESHOLD_LABEL_WIDTH;
+      const approxTextWidth = Math.min(88, Math.max(MIN_THRESHOLD_LABEL_WIDTH, text.length * 6.2));
+      const textLeft = left + width / 2 - approxTextWidth / 2;
+      const nearPrevious =
+        Math.abs(y - lastThresholdTextY) < 14 && textLeft < lastThresholdTextRight + 6;
+      if (!compact && nearPrevious) {
+        compact = true;
+      }
+
+      if (compact) {
+        label.classList.add('compact');
+      } else {
+        label.textContent = text;
+        lastThresholdTextRight = textLeft + approxTextWidth;
+        lastThresholdTextY = y;
+      }
+
+      thresholdLine.appendChild(label);
+      bandsLayer.appendChild(thresholdLine);
     }
   };
 
@@ -295,6 +355,10 @@ export function mountChart(
     },
     setZoneLabelsVisible(visible: boolean) {
       zoneLabelsVisible = visible;
+      scheduleRepaint();
+    },
+    setThresholdVisible(visible: boolean) {
+      thresholdVisible = visible;
       scheduleRepaint();
     },
     destroy() {

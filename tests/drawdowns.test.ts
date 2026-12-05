@@ -24,7 +24,7 @@ describe('computeDrawdownZones', () => {
     ]);
 
     expect(computeDrawdownZones(data, 5)).toEqual([
-      { start: '2003-05-10', end: '2003-05-11' },
+      { start: '2003-05-10', end: '2003-05-11', threshold: 95 },
     ]);
   });
 
@@ -38,8 +38,8 @@ describe('computeDrawdownZones', () => {
     ]);
 
     expect(computeDrawdownZones(data, 5)).toEqual([
-      { start: '2003-05-09', end: '2003-05-09' },
-      { start: '2003-05-11', end: '2003-05-11' },
+      { start: '2003-05-09', end: '2003-05-09', threshold: 95 },
+      { start: '2003-05-11', end: '2003-05-11', threshold: 95 },
     ]);
   });
 
@@ -52,7 +52,7 @@ describe('computeDrawdownZones', () => {
     ]);
 
     expect(computeDrawdownZones(data, 5)).toEqual([
-      { start: '2003-05-09', end: '2003-05-10' },
+      { start: '2003-05-09', end: '2003-05-10', threshold: 95 },
     ]);
   });
 

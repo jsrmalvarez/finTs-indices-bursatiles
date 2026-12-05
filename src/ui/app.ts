@@ -73,6 +73,10 @@ export function createApp(root: HTMLElement): void {
                   <input type="checkbox" id="show-zone-details" />
                   <span>${labels.showZoneDetails}</span>
                 </label>
+                <label class="option-check">
+                  <input type="checkbox" id="show-threshold" />
+                  <span>${labels.showThreshold}</span>
+                </label>
               </div>
             </div>
           </aside>
@@ -125,6 +129,7 @@ export function createApp(root: HTMLElement): void {
   const sessionsStat = root.querySelector<HTMLElement>('#drawdown-sessions')!;
   const showAths = root.querySelector<HTMLInputElement>('#show-aths')!;
   const showZoneDetails = root.querySelector<HTMLInputElement>('#show-zone-details')!;
+  const showThreshold = root.querySelector<HTMLInputElement>('#show-threshold')!;
   const helpBtn = root.querySelector<HTMLButtonElement>('#drawdown-help')!;
   const tooltip = root.querySelector<HTMLElement>('#drawdown-tooltip')!;
   const chart: ChartHandle = mountChart(
@@ -219,6 +224,9 @@ export function createApp(root: HTMLElement): void {
   showZoneDetails.addEventListener('change', () => {
     chart.setZoneLabelsVisible(showZoneDetails.checked);
   });
+  showThreshold.addEventListener('change', () => {
+    chart.setThresholdVisible(showThreshold.checked);
+  });
 
   helpBtn.addEventListener('click', (event) => {
     event.stopPropagation();
@@ -234,8 +242,10 @@ export function createApp(root: HTMLElement): void {
   setTooltipOpen(false);
   showAths.checked = false;
   showZoneDetails.checked = false;
+  showThreshold.checked = false;
   chart.setAthVisible(false);
   chart.setZoneLabelsVisible(false);
+  chart.setThresholdVisible(false);
   void showIndex(DEFAULT_INDEX);
 
   window.addEventListener(

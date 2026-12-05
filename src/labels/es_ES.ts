@@ -18,7 +18,8 @@ export const labels = {
   points: 'Sesiones',
   chartClose: 'Cierre',
   chartDate: 'Fecha',
-  footerNote: 'Datos históricos diarios del precio al cierre de sesión.',
+  footerNote:
+    'Datos históricos diarios del precio al cierre de sesión. Sin cotización en tiempo real.',
   drawdownTitle: 'Pérdidas desde máximos históricos',
   drawdownHelpAria: 'Qué significan las zonas grises',
   /** Plantilla: `{n}` se sustituye por el porcentaje del control. */
@@ -31,6 +32,7 @@ export const labels = {
   drawdownSessionsStat: 'Sesiones: {count} ({pct}% del tiempo)',
   showAths: 'Mostrar ATHs',
   showZoneDetails: 'Mostrar fechas y duración de zonas grises',
+  showThreshold: 'Mostrar umbral de pérdida',
   indices: {
     sp500: 'S&P 500',
     djia: 'Dow Jones (DJIA)',

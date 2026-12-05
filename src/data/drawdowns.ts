@@ -6,6 +6,8 @@ export interface DrawdownZone {
   start: string;
   /** Última sesión del periodo (inclusive). */
   end: string;
+  /** Nivel ATH*(1-N/100) que delimita la zona de pérdida. */
+  threshold: number;
 }
 
 /** Punto donde se marca un nuevo máximo histórico (ATH). */
@@ -33,11 +35,13 @@ export function computeDrawdownZones(
   const zones: DrawdownZone[] = [];
   let ath = Number.NEGATIVE_INFINITY;
   let zoneStart: string | null = null;
+  let zoneThreshold: number | null = null;
 
   const closeOpenZone = (endDate: string): void => {
-    if (zoneStart !== null) {
-      zones.push({ start: zoneStart, end: endDate });
+    if (zoneStart !== null && zoneThreshold !== null) {
+      zones.push({ start: zoneStart, end: endDate, threshold: zoneThreshold });
       zoneStart = null;
+      zoneThreshold = null;
     }
   };
 
@@ -57,6 +61,7 @@ export function computeDrawdownZones(
     if (bar.close <= threshold) {
       if (zoneStart === null) {
         zoneStart = bar.date;
+        zoneThreshold = threshold;
       }
     } else if (zoneStart !== null) {
       closeOpenZone(prevDate);
