@@ -18,7 +18,7 @@ export const labels = {
   points: 'Sesiones',
   chartClose: 'Cierre',
   chartDate: 'Fecha',
-  footerNote: 'Datos históricos diarios. Sin cotización en tiempo real.',
+  footerNote: 'Datos históricos diarios del precio al cierre de sesión.',
   drawdownTitle: 'Pérdidas desde máximos históricos',
   drawdownHelpAria: 'Qué significan las zonas grises',
   /** Plantilla: `{n}` se sustituye por el porcentaje del control. */
